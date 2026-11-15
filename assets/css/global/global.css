@@ -58,12 +58,12 @@ body.light-theme::before {
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     position: relative;
-    animation: float 6s ease-in-out infinite;
+    animation: float 12s ease-in-out infinite;
 }
 
 @keyframes float {
     0% { transform: translateY(0px); }
-    50% { transform: translateY(-15px); }
+    50% { transform: translateY(-6px); }
     100% { transform: translateY(0px); }
 }
 
