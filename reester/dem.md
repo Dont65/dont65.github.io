@@ -46,7 +46,7 @@ iptables-save >> /etc/sysconfig/iptables
 systemctl enable --now iptables
 useradd net_admin
 passwd net_admin
-//(P@ssw0rd)
+#(P@ssw0rd)
 usermod -aG wheel net_admin
 echo "net_admin ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/net_admin
 apt-get install -y frr
@@ -87,7 +87,7 @@ systemctl restart network
 apt-get update
 useradd sshuser -u 1010
 passwd sshuser
-//(P@ssw0rd)
+#(P@ssw0rd)
 usermod -aG wheel sshuser
 echo "sshuser ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/sshuser
 echo -e "Port 2026\nAllowUsers sshuser\nMaxAuthTries 2\nBanner /etc/openssh/banner" >> /etc/openssh/sshd_config
@@ -133,7 +133,7 @@ iptables-save >> /etc/sysconfig/iptables
 systemctl enable --now iptables
 useradd net_admin
 passwd net_admin
-//(P@ssw0rd)
+#(P@ssw0rd)
 usermod -aG wheel net_admin
 echo "net_admin ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/net_admin
 apt-get install -y frr
@@ -202,7 +202,7 @@ systemctl restart network
 apt-get update
 useradd sshuser -u 1010
 passwd sshuser
-//(P@ssw0rd)
+#(P@ssw0rd)
 usermod -aG wheel sshuser
 echo "sshuser ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/sshuser
 echo -e "Port 2026\nAllowUsers sshuser\nMaxAuthTries 2\nBanner /etc/openssh/banner" >> /etc/openssh/sshd_config
