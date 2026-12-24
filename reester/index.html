@@ -12,6 +12,9 @@
         
         <link rel="stylesheet" href="/assets/css/pages/chat-rules.css" />
         <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <!-- DOCX: docx-preview использует JSZip, порядок важен -->
+        <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js"></script>
         <script src="/assets/scripts/site-warning.js" defer></script>
 
         <style>
@@ -163,6 +166,13 @@
                 font-size: 0.9em; padding: 2px 7px; border-radius: 6px;
                 background: rgba(var(--primary-color), 0.15);
             }
+
+            /* ================= DOCX ================= */
+            /* Лист остаётся белым, как в Word: цвета текста и таблиц берутся из самого файла */
+            .docx-body { background: #fff; color: #000; border-radius: var(--border-radius-m); overflow-x: auto; overflow-wrap: anywhere; }
+            .docx-body section.docx { box-sizing: border-box; max-width: 100%; }
+            .docx-body img { max-width: 100%; }
+            @media (max-width: 700px) { .docx-body section.docx { padding: 20px 14px !important; } }
 
             mark.search-highlight { background: rgba(var(--primary-color), 0.45); color: inherit; border-radius: 3px; padding: 0 2px; }
         </style>
@@ -454,6 +464,31 @@
                 }
             }
 
+            /* ================= DOCX ================= */
+            async function renderDocx(buffer) {
+                const box = document.createElement('div');
+                box.className = 'docx-body';
+                // Стили документа — в отдельный блок в <head>: docx-preview очищает этот контейнер,
+                // а поиск по странице не должен заходить в CSS
+                const styles = document.head.appendChild(document.createElement('div'));
+                await docx.renderAsync(buffer, box, styles, {
+                    inWrapper: false,
+                    ignoreWidth: true,
+                    ignoreHeight: true,
+                    renderAltChunks: false, // не вставлять встроенный в файл HTML
+                });
+                box.querySelectorAll('a[href]').forEach(a => {
+                    const href = a.getAttribute('href');
+                    if (/^https?:\/\//i.test(href)) {
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                    } else if (!/^(#|mailto:|tel:)/i.test(href)) {
+                        a.removeAttribute('href'); // javascript: и прочее из чужого файла
+                    }
+                });
+                return box;
+            }
+
             /* ================= ЗАГРУЗКА ================= */
             document.addEventListener("DOMContentLoaded", () => {
                 const appDiv = document.getElementById("app");
@@ -479,9 +514,10 @@
                 fetch(fileName)
                     .then(response => {
                         if (!response.ok) throw new Error(`Ошибка: ${response.status}`);
-                        return response.text();
+                        // DOCX — это zip-архив, его нельзя читать как текст
+                        return fileExt === 'docx' ? response.arrayBuffer().then(renderDocx) : response.text();
                     })
-                    .then(text => {
+                    .then(text => { // для docx здесь уже готовый элемент
                         appDiv.innerHTML = "";
                         searchBox.style.display = "block"; 
 
@@ -504,6 +540,8 @@
                                 }
                             });
                             appDiv.appendChild(cardsGrid);
+                        } else if (fileExt === 'docx') {
+                            appDiv.appendChild(text);
                         } else if (fileExt === 'md') {
                             const mdDiv = document.createElement("div");
                             mdDiv.className = "info-card markdown-body";
